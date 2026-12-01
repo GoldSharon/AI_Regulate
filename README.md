@@ -2,11 +2,11 @@
 
 **A circular changes. Which internal control is now wrong, who owns it, and can the reviewer point to the exact clause?** Clausework compares an incoming rule with the company’s handbook and control register. It proposes a finding and an owner action, then shows the evidence to the department officer. **The officer, not the model, signs off.**
 
-**[Open the judge demo →](docs/judge-demo.md)** · [Three-agent architecture](docs/architecture.md) · [LangWatch: retrieved chunks and scores](#langwatch-what-happened-inside-the-model-run) · [Screenshot gallery](docs/gallery.md) · [Run locally](#run-the-full-app)
+**[Open the judge demo →](https://goldsharon.github.io/AI_Regulate/)** · [Three-agent architecture](https://goldsharon.github.io/AI_Regulate/#architecture) · [LangWatch: retrieved chunks and scores](https://goldsharon.github.io/AI_Regulate/#traces) · [Screenshot gallery](docs/gallery.md) · [Run locally](#run-the-full-app)
 
 The public tour is read-only: follow the screenshots, open the three demo PDFs, and compare the extracted text without a login or API key. Uploads, model calls, officer decisions, and Mailpit run in the local app.
 
-[![Compliance dashboard showing review counts for RBI, SEBI and IRDAI and monitored regulator websites](docs/images/dashboard.png)](docs/judge-demo.md)
+[![Compliance dashboard showing review counts for RBI, SEBI and IRDAI and monitored regulator websites](docs/images/dashboard.png)](https://goldsharon.github.io/AI_Regulate/)
 
 ## Three minutes at the judges’ table
 
