@@ -1,16 +1,24 @@
 {
-  "provenance": "Selected successful runs read back from the configured LangWatch project. Only stage names, synthetic handbook references, and numeric results are included. These are individual examples, not aggregate benchmarks.",
+  "provenance": "Selected demo runs read back from LangWatch. Screenshots show the trace summary; the stage details below come from the corresponding spans. These are individual examples, not aggregate benchmarks.",
+  "duplicate_intake": {
+    "screenshot": "images/langwatch-intake.png", "stages": ["source.fetch_regulator", "source.deduplicate"],
+    "duplicate": true, "status": "already ingested", "existing_findings": 17
+  },
   "policy_qa": {
+    "screenshot": "images/langwatch-qa.png",
+    "verified_quote": "Do not enter customer records into Mossquill Desk. Only fictional examples are permitted.",
     "stages": ["retrieve.approved_handbook", "answer.verify", "ragas.deepeval.judges"],
     "retrieved_sections": ["HB-04 §1", "HB-03 §2", "HB-02 §1", "HB-03 §1"],
     "cited_section": "HB-04 §1", "citation_verified": true, "rubric": "evidence-v1",
     "ragas_faithfulness": 1.0, "deepeval_evidence": 0.754179227633396, "advisory_score_out_of_100": 75
   },
   "finding_evaluation": {
+    "screenshot": "images/langwatch-finding.png", "verified_source": true, "mapped_controls": 1,
     "stages": ["ragas.deepeval"], "rubric": "evidence-v1",
     "ragas_faithfulness": 0.14285714285714285, "deepeval_evidence": 0.6387942586552745, "advisory_score_out_of_100": 14
   },
   "schema_discovery": {
+    "screenshot": "images/langwatch-discovery.png",
     "stages": ["read.schema_only", "agent.classify_schema", "schema.agent_run_metrics"],
     "classified_fields": 6, "total_fields": 6, "flagged_fields": 4, "schema_adherence": 1.0,
     "rubric": "schema-geval-v1", "deepeval_schema_score": 1.0

@@ -33,3 +33,12 @@ Each supported answer links back to the approved handbook passage.
 Inspect schema-level flags without reading customer records.
 
 ![Personal-data discovery and field classifications](images/personal-data-discovery.png)
+
+## LangWatch inputs and outputs
+
+[Follow the validation walkthrough](https://goldsharon.github.io/AI_Regulate/#traces). Open a cropped trace to inspect its recorded input and output:
+
+- [Regulatory intake: duplicate circular, 17 existing findings](images/langwatch-intake.png)
+- [Employee Q&A: Mossquill Desk question and answer](images/langwatch-qa.png)
+- [Finding evaluation: verified source, but advisory score 14/100](images/langwatch-finding.png)
+- [Schema discovery: six fields, four flagged](images/langwatch-discovery.png)

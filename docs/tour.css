@@ -43,4 +43,8 @@ blockquote:last-child { border-color: #14766e; }
 blockquote small { display: block; margin-bottom: .5rem; }
 .metrics dd { margin: .3rem 0; font-size: 1.8rem; font-weight: 750; }
 footer { color: #486270; font-size: .8rem; margin: 1.25rem 0 2.5rem; }
+.trace-shot { margin: 1.6rem 0; padding-top: 1.35rem; border-top: 1px solid #cbdadf; }
+.trace-shot h3 { font-size: 1.2rem; margin: 0 0 .4rem; }
+.trace-shot a { display: block; }
+.trace-shot img { margin-top: .75rem; }
 @media (max-width: 32rem) { nav { font-size: .85rem; } .controls label, select { width: 100%; } }

@@ -1,5 +1,7 @@
 # Clausework Lab | AI Regulatory Change & Compliance Copilot
 
+**We’re building a simple AI system that people can trust.** You can see what the agent read, check what it returned, and find out who signed off.
+
 **A circular changes. Which internal control is now wrong, who owns it, and can the reviewer point to the exact clause?** Clausework compares an incoming rule with the company’s handbook and control register. It proposes a finding and an owner action, then shows the evidence to the department officer. **The officer, not the model, signs off.**
 
 **[Open the judge demo →](https://goldsharon.github.io/AI_Regulate/)** · [Three-agent architecture](https://goldsharon.github.io/AI_Regulate/#architecture) · [LangWatch: retrieved chunks and scores](https://goldsharon.github.io/AI_Regulate/#traces) · [Screenshot gallery](docs/gallery.md) · [Run locally](#run-the-full-app)
@@ -32,6 +34,8 @@ The regulatory agent receives clause-sized pieces of Markdown, a small policy an
 
 ## LangWatch: what happened inside the model run?
 
+**How we validate an agent action:** OpenTelemetry records each instrumented step as a *span* in LangWatch. Read the step’s input, see which tool ran, and compare its output with the original evidence. A successful tool call tells us it ran, not that its interpretation was right. The Ragas and DeepEval results are a second check; only the officer’s decision in the audit trail is a sign-off.
+
 In one employee Q&A trace, retrieval returned **four handbook sections**: `HB-04 §1`, `HB-03 §2`, `HB-02 §1`, and `HB-03 §1`. The answer cited only **HB-04 §1**, the section on customer records in Mossquill Desk. The verification step matched the quote; the two evaluators still gave different scores.
 
 | Run read back from LangWatch | Recorded result | What it tells a judge |
@@ -40,7 +44,7 @@ In one employee Q&A trace, retrieval returned **four handbook sections**: `HB-04
 | Regulatory finding evaluation | Ragas **0.14**; DeepEval **0.64**; advisory score **14/100** | The evaluators found weak support for the interpretation. Neither score approves or rejects the finding. |
 | Personal-data discovery | **6/6** fields classified, **4** flagged; schema G-Eval **1.00** | This measures one run on a small schema. It does not establish precision or recall. |
 
-[Inspect the sanitized trace summary](docs/trace-summary.json) · [How scoring is calculated](docs/runbook.md#trust-and-observability) · [Trace instrumentation](tracing.py)
+[See the four LangWatch screenshots and what to check in each →](https://goldsharon.github.io/AI_Regulate/#traces) · [Inspect the sanitized trace summary](docs/trace-summary.json) · [How scoring is calculated](docs/runbook.md#trust-and-observability) · [Trace instrumentation](tracing.py)
 
 ## How do we know it is good?
 
