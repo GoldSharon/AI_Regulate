@@ -1,6 +1,6 @@
 # Judge demo | Does the customer have to complain?
 
-[Dashboard](../README.md) · [Architecture](architecture.md) · [Screenshot gallery](gallery.md) · [Run the app](../README.md#run-locally)
+[Dashboard](../README.md) · [Architecture](architecture.md) · [Screenshot gallery](gallery.md) · [Run the app](../README.md#run-the-full-app)
 
 **One question for the demo:** an eligible payment fails, and the customer never files a complaint. Does Card Operations wait or credit compensation? These are fictional circulars about a fictional company, not RBI rules.
 

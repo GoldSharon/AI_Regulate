@@ -12,4 +12,4 @@
 
 FastAPI handles intake and verifies quote text and control references. PostgreSQL stores source documents, findings, control links, decisions, and tasks. Optional pgvector similarity proposes candidates; it does not decide coverage. React shows the evidence and records the officer’s decision. Mailpit captures department review requests and owner assignments locally.
 
-LangWatch can trace all three agents when configured. Retrieval and model judgments are separate from officer sign-off. See [how scoring and traces work](../README.md#trust-and-observability).
+LangWatch can trace all three agents when configured. Retrieval and model judgments are separate from officer sign-off. See [how scoring and traces work](runbook.md#trust-and-observability).

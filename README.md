@@ -1,84 +1,73 @@
 # Clausework Lab | AI Regulatory Change & Compliance Copilot
 
-**When a circular changes, which internal control needs to change, who owns it, and can an officer verify why?** Clausework takes an incoming rule from a PDF or regulator website, compares its obligations with approved policies and controls, and drafts a cited action for the responsible owner. The agents investigate. **Only an officer signs off.**
+**A circular changes. Which internal control is now wrong, who owns it, and can the reviewer point to the exact clause?** Clausework compares an incoming rule with the company’s handbook and control register. It proposes a finding and an owner action, then shows the evidence to the department officer. **The officer, not the model, signs off.**
 
-**[Open the judge demo →](docs/judge-demo.md)** · [Three-agent architecture](docs/architecture.md) · [LangWatch: retrieved chunks and scores](#trust-and-observability) · [Screenshot gallery](docs/gallery.md) · [Run locally](#run-locally)
+**[Open the judge demo →](docs/judge-demo.md)** · [Three-agent architecture](docs/architecture.md) · [LangWatch: retrieved chunks and scores](#langwatch-what-happened-inside-the-model-run) · [Screenshot gallery](docs/gallery.md) · [Run locally](#run-the-full-app)
 
-The public demo is a read-only tour of the working product. No login, API key, or model spend is needed. Uploads, live model calls, and officer decisions run in the local app, not on GitHub.
+The public tour is read-only: follow the screenshots, open the three demo PDFs, and compare the extracted text without a login or API key. Uploads, model calls, officer decisions, and Mailpit run in the local app.
 
-![Clausework Lab compliance dashboard with department review counts and monitored regulator websites](docs/images/dashboard.png)
+[![Compliance dashboard showing review counts for RBI, SEBI and IRDAI and monitored regulator websites](docs/images/dashboard.png)](docs/judge-demo.md)
 
-## Run locally
+## Three minutes at the judges’ table
 
-With Docker Compose and OpenSSL installed, run this from the project root:
+| Stop | What to open | What to point out |
+|---|---|---|
+| **1 · Read the rule** | [Baseline PDF](demo/complaint-rule/generated/01-compensation-baseline.pdf) → [amendment PDF](demo/complaint-rule/generated/02-compensation-amendment.pdf) → [amendment Markdown](demo/complaint-rule/generated/02-compensation-amendment.md) | Both PDFs have a §5.1 on page 1. The old rule says to wait for a customer complaint; the amendment says not to wait. Page and clause survive conversion. |
+| **2 · Find the affected control** | [Control register](demo/complaint-rule/generated/control-register.csv) and [extracted findings](demo/complaint-rule/generated/extraction-results.json) | The disputes ledger (**C-303**) still blocks compensation without a complaint ID. **Card Operations** owns the fix. The offline run found the control but left coverage for the officer to decide. |
+| **3 · Make a decision** | [Officer review](docs/gallery.md#officer-review) | The assigned officer can edit, reject, or approve with a comment. Approving an actionable gap creates an owner task and a Mailpit notification. It does **not** mean the ledger has been fixed. |
+| **4 · Ask the employee’s question** | [Q&A rehearsal](docs/judge-demo.md#walk-through-the-screens) | “Do we need a complaint before crediting compensation?” In the rehearsal, sign-off alone leaves the answer at **v1**. Only the published **v2** snapshot changes it. |
+
+**Try it locally:** upload the baseline to the RBI mailbox first. When uploading the amendment, select the baseline under **Compare with an earlier document**. The [third circular](demo/complaint-rule/generated/03-dispute-portal.pdf) covers two independent dispute-portal obligations; upload it without a predecessor. All three are fictional. RBI is the demo routing destination, not their issuer.
+
+## What makes it agentic?
+
+The regulatory agent receives clause-sized pieces of Markdown, a small policy and control register, and an optional earlier document. In live mode, Azure GPT-4.1 proposes who must act, what they must do, the timing, a control mapping, and an action. Code checks the quoted wording and control IDs. Optional pgvector results suggest related passages; similarity alone never establishes a change in the rule. In offline mode, deterministic rules replace the model and can return **needs clarification**.
+
+[![Architecture: PDF to Markdown, obligation extraction, evidence checks and department review](docs/architecture/copilot-architecture.png)](docs/architecture.md)
+
+| Employee Q&A | Personal-data discovery | Officer workflow |
+|---|---|---|
+| [![Policy assistant displaying a handbook citation](docs/images/policy-assistant.png)](docs/gallery.md#employee-qa) | [![Schema scan listing fields to review](docs/images/personal-data-discovery.png)](docs/gallery.md#personal-data-discovery) | [![Officer decision form and review comment](docs/images/rbi-review-ready.jpg)](docs/gallery.md#officer-review) |
+| Answers from published handbook passages and cites a section, or says it cannot support an answer. | Reads table names, column names and types—not customer rows. A flagged field is a candidate for review. | Shows the cited clause beside the internal evidence. The department inbox keeps pending and rejected items; sign-offs appear in the approved register. |
+
+## LangWatch: what happened inside the model run?
+
+In one employee Q&A trace, retrieval returned **four handbook sections**: `HB-04 §1`, `HB-03 §2`, `HB-02 §1`, and `HB-03 §1`. The answer cited only **HB-04 §1**, the section on customer records in Mossquill Desk. The verification step matched the quote; the two evaluators still gave different scores.
+
+| Run read back from LangWatch | Recorded result | What it tells a judge |
+|---|---|---|
+| Employee Q&A | Verified citation; Ragas faithfulness **1.00**; custom DeepEval evidence score **0.75**; advisory score **75/100** | Finding the exact quote is not the same as judging the complete answer. |
+| Regulatory finding evaluation | Ragas **0.14**; DeepEval **0.64**; advisory score **14/100** | The evaluators found weak support for the interpretation. Neither score approves or rejects the finding. |
+| Personal-data discovery | **6/6** fields classified, **4** flagged; schema G-Eval **1.00** | This measures one run on a small schema. It does not establish precision or recall. |
+
+[Inspect the sanitized trace summary](docs/trace-summary.json) · [How scoring is calculated](docs/runbook.md#trust-and-observability) · [Trace instrumentation](tracing.py)
+
+## How do we know it is good?
+
+- **Can the officer reopen the evidence?** The [intake test](tests/check-markdown-intake.py) checks that quotes survive PDF → Markdown conversion, that an amendment retains its prior quote, and that re-uploading the same source does not duplicate findings.
+- **Can the wrong person sign off?** The [review test](tests/check-signoff.py) exercises approval and rejection from both the desk and email links. It checks department permissions, required comments, stale revisions and whether an assignment was actually created.
+- **What does the trust score mean?** For a live judged finding or Q&A answer, the advisory score is the lower of Ragas faithfulness and the custom DeepEval evidence score, expressed out of 100. An unavailable evaluation stays unscored. It is not a probability of legal correctness.
+
+## What we verified on real circulars
+
+We replayed the local parser and **offline** extraction rules against the three [checksum-pinned RBI snapshots](data/catalog.json). These are historical documents, not a current consolidated rulebook.
+
+| Archived RBI circular | PDF pages | Candidate findings | Quotes matched to the source |
+|---|---:|---:|---:|
+| [Storage of Payment System Data](data/circulars/storage.pdf) | 1 | 6 | 6 |
+| [Turn Around Time and customer compensation](data/circulars/tat.pdf) | 5 | 8 | 8 |
+| [Online Dispute Resolution System for Digital Payments](data/circulars/odr.pdf) | 4 | 17 | 17 |
+
+**31 of 31 candidate quotes matched; 27 of the 31 coverage decisions were left for clarification.** This checks the evidence behind the candidates the extractor found. It does not measure missed obligations or claim 100% extraction accuracy.
+
+## Run the full app
+
+With Docker Compose and OpenSSL installed, run from the repository root:
 
 ```sh
 sh start.sh
 ```
 
-Open the **[compliance desk](http://localhost:8080)** and **[Mailpit inbox](http://localhost:8025)**. The offline regulatory intake path needs no provider credentials. Optional live agents use your own server-side Azure settings; the GitHub tour makes no provider calls.
+Open the [compliance desk](http://localhost:8080) and [Mailpit](http://localhost:8025). The script generates local passwords in a private `.env`. No provider key is needed for offline regulatory intake. To use Azure chat, embeddings, live judges, or LangWatch, follow the [provider setup](docs/runbook.md#enable-real-providers). Use synthetic internal data; live calls can incur charges.
 
-## Demonstrate the workflow
-
-**PDF → Markdown → cited obligation → internal control → officer decision → owner task.** Use the [three fictional circulars](docs/judge-demo.md) for the complaint-rule scenario or the archived RBI snapshots for historical examples. Mock policies and controls are not legal advice or evidence that a control is operating effectively.
-
-**Department review email:** The intake officer routes each uploaded circular to RBI, SEBI or IRDAI. A known catalog publication uses its regulator. Review emails go to `rbi-approver@example.test`, `sebi-approver@example.test` or `irdai-approver@example.test` in Mailpit, not to the regulator itself. Sign in as the matching department officer. The shared compliance officer manages intake and can view all findings but cannot decide a department's finding. Legacy unclassified findings remain with the general officer.
-
-Each review email contains **Approve** and **Reject** buttons and equivalent plain-text links. The link opens the cited revision; sign in, review the evidence and confirm the selected decision. Reject requires a reason. Opening, previewing or forwarding an email does not itself make a decision, and plain-text replies are not processed. Edited drafts send a fresh revision; a superseded or decided revision cannot be signed again. Decisions appear in the finding audit trail. Existing pending findings get one updated email when upgrading; already-delivered messages do not change. `sh start.sh` creates separate passwords for the three department accounts if they are missing.
-
-Run `sh start.sh` in this directory. Open `http://localhost:8080` for the desk and `http://localhost:8025` for the captured emails. The first start generates separate `officer`, `ops`, and `security` passwords in a private `.env`. Use `OFFICER_PASSWORD` for officer sign-in. Do not publish the `.env`, expose this app to the internet, or use API credentials as officer passwords. `docker compose down` stops services and keeps data. Use the existing `.env`; do not regenerate passwords on an existing database volume.
-
-For a private hackathon demo, set `DEMO_PERSONA_LOGIN=true` in the local `.env` and run `docker compose up -d --build app`. Click a person (including a department officer) to start their session without a password. Use **Compliance workspace → Switch person** to end that session and choose another. Anyone with access to the demo can act as the officer; use only demo data and never share or tunnel this port. The default is password-only. Restore it with `DEMO_PERSONA_LOGIN=false` and recreate the app; demo sessions then stop working, while password sessions still work.
-
-1. Sign in as **officer**. On **Add Source → PDF document**, choose **Use an archived publication**, select **Turn Around Time and customer compensation**, then **Import snapshot**. Import **Storage of Payment System Data** and **Online Dispute Resolution** the same way. For your own PDF, choose **Upload a PDF**; the title defaults to the filename; select the receiving department. Issue date and business unit are optional. **Regulator website** saves an official RBI, SEBI or IRDAI publication listing or RSS/Atom URL. Set manual, hourly or daily checks; the first successful check establishes the baseline. Fetch manually and inspect publications on the dashboard. Failed checks preserve the baseline. A discovered link does not automatically create a finding. Automatic checks run while the app is running. **Advanced options** contains analysis mode and prior-document comparison. Catalog details are in `data/catalog.json`. These are historical snapshots, not a current consolidated rulebook.
-2. Switch to the **RBI officer** and choose the finding about the register requiring a complaint. Open the original PDF at page 2, §5. Compare it with the mock `HB-02 §1` and `C-303`. Inspect the proposed action, owner, regulatory timing, and evidence-score breakdown. Set an internal target date separately. **Approve & assign** creates a task and queues email to Card Operations. Opening email never approves an action.
-3. Contrast that with ODR §3 concerning participating-member access (`C-305`). **Approve · no task** signs it off without emailing a remediation owner. Unclear interpretations require a reviewer to resolve them with a note and save a revision before approval. Invalid citations cannot be approved. Rejection requires a reason and creates no assignment.
-4. Sign in as **ops**. Start the assigned task, then record a completion note. Officer approval and owner completion are separate states. Reimporting identical bytes with the same mode and comparison document returns existing findings without duplicate tasks or review mail.
-5. Try **Policy assistant**: “Can we store customer records in Mossquill Desk?” It quotes the approved demo handbook; pending findings are not retrieved. Try a question absent from the handbook to see abstention. **Data discovery** inspects names and types in one allowlisted sample schema in a read-only transaction. It never reads customer rows.
-
-Open **List policies** in an RBI, SEBI or IRDAI mailbox to see one **Approved policies** register. Each officer sign-off appears there as a regulatory requirement alongside the published handbook sections. Its title opens the original decision; approval does not rewrite the handbook or complete the owner’s task. **Approved** in the sidebar is the audit view of those same sign-offs. The compliance officer can filter by department; each department officer sees only their own approvals. Mailboxes hold pending and rejected findings. The demo register assigns six payment sections to RBI and shares the workspace-data section across all three departments.
-
-For sign-off, open a finding as its assigned officer, enter a review comment and choose **Approve** or **Reject**. From another account, use the switch-officer button without losing the finding. In Mailpit, **Approve** and **Reject** open a revision-specific confirmation form with the same comment requirement. Reading an email, following a link, or switching accounts never signs off. The finding displays the officer, decision time, channel and comment after confirmation; mail delivery is tracked separately.
-
-## Offline vs. live AI
-
-Both intake modes follow **text PDF → page- and clause-labelled Markdown → obligation extraction and control mapping → officer review**. The converter checks that the text and references read back from Markdown match the PDF parser’s clauses after whitespace normalization. In a finding, use **Download Markdown** next to **Open original PDF**. For historical sources this download reconstructs the transcript from their saved parsed pages; it does not rerun their findings. Scanned pages require OCR before upload.
-
-**Offline triage is not an LLM.** It splits numbered clauses and sentences, detects obligation language, proposes register entries and applies a small set of documented comparison rules. Other items are marked *needs clarification*. It will miss implicit requirements, complex tables, cross-page obligations and compound obligations. Do not present the extracted count as recall. Scanned/encrypted PDFs are not supported. The screen links to the original, including qualification and exception text outside an extracted sentence.
-
-**Live Azure mode** uses GPT-4.1 structured output over batches of clauses and the complete small register. It verifies regulatory quotes and selected earlier quotes, and validates internal IDs. Where available, an optional embedding deployment stores vectors in pgvector for candidate suggestions; similarity is never a coverage verdict. Findings, sources, control mappings, decisions and tasks live in Postgres. Approving a finding approves the suggested control links, not a silent rewrite of the handbook. Actions are drafts for owners to implement. The mock internal assets are in `data/register.json`; this demo is not a policy publishing system.
-
-For comparisons, an officer can select a previously ingested document. The desk displays the verified earlier quote if the model provides one or the offline matcher finds a unique, close passage with the same numbered reference. Otherwise the match is unresolved. A comparison is not an assertion of legal supersession. Mode and chosen comparison are part of the run identity: the same PDF can deliberately be reanalysed in live mode after offline review.
-
-## Enable real providers
-
-Rotate previously exposed credentials first. Add these names to the **existing** `.env` locally, with fresh values. Do not paste them into chats, browser builds or the repository. No keys are bundled.
-
-| Setting | Purpose |
-|---|---|
-| `AZURE_OPENAI_BASE_URL` | Your resource's HTTPS v1 base, ending in `/openai/v1/` |
-| `AZURE_OPENAI_CHAT_DEPLOYMENT` | Deployment name (default `gpt-4.1`) |
-| `AZURE_OPENAI_API_KEY` | New server-side Azure credential |
-| `AZURE_OPENAI_EMBEDDING_DEPLOYMENT` | Optional separate embeddings deployment; omit for exhaustive small-register comparisons |
-| `LANGWATCH_ENDPOINT` | Self-hosted base reachable **from the app container**; default `http://host.docker.internal:5560`. A shared Docker service address or a local relay may be necessary if LangWatch binds only to host loopback. |
-| `LANGWATCH_API_KEY`, `LANGWATCH_PROJECT_ID` | New ingest credential and project identifier |
-
-For the local k3d installation on browser port 5560, set `COMPOSE_FILE=compose.yaml:compose.langwatch.yaml` in `.env`. This connects only the app service to the existing `k3d-langwatch` network and routes OTLP to `k3d-langwatch-serverlb:30560`. Keep a current project key in the private `.env` or your launching shell. After updating it run `docker compose up -d --force-recreate app`. No key is sent to the browser. The base Compose file works without a k3d installation.
-
-Set `LANGWATCH_PUBLIC_ENDPOINT` to the browser-facing origin to enable direct links to confirmed traces (the k3d override defaults to `http://localhost:5560`).
-
-Apply configuration with `docker compose up -d --build app`. Import one document in **Azure** mode; then select **Run Ragas + DeepEval** on a finding. Live models, embeddings and judges send the supplied context to your configured Azure resource and may incur charges. A failed live request does not silently fall back to offline findings. No production provider authentication has been verified by this project.
-
-## Trust and observability
-
-- **Evidence checklist** = 25 points each for verified source quote, linked register evidence, identified actor, and identified timing. Its exact inputs are shown. It is not an LLM score, and even 100 does not settle scope or compliance. A failed citation/reference blocks approval; an unresolved interpretation must be corrected regardless of score.
-- **Model-evaluated score**, on demand with Azure: Ragas faithfulness and a DeepEval G-Eval rubric covering evidence, scope, exceptions, triggers, timing and uncertainty. Show both underlying measures and `round(100 × min(scores))`. Unavailable judges do not produce zero. Changing the interpretation or action invalidates its previous evaluation. This heuristic is not calibrated to legal correctness.
-- **Q&A** scores supported answers by default. Handbook lookup runs Ragas ExactMatch against the cited passage and averages DeepEval PatternMatch checks for distinct question keywords present in the answer. The offline text-match score is the lower of those two percentages: copying the passage passes the first check by design; neither check establishes that the passage answers the question. In Azure answer mode the same panel instead displays Ragas faithfulness and DeepEval G-Eval from the live judges. Unsupported answers and evaluation failures remain unscored.
-- **Discovery** measures precision and recall with deterministic DeepEval metrics against four labelled fields in the six-field synthetic schema. Optional explanation scoring via Ragas and DeepEval is separate; these toy benchmark numbers are not a production accuracy estimate.
-- Q&A, schema scans and regulatory intake export structured LangWatch inputs and outputs on the agent and its steps. By default they contain identifiers, counts, decisions, schema metadata and scores, not free text. For synthetic demos only, `LANGWATCH_DEMO_PREVIEWS=true` adds bounded Q&A text and excerpts from checksum-matched public circulars. Common secrets, emails and number patterns are masked; this is not a guarantee of anonymization. Never enter personal or confidential information in preview mode. Private PDF text, full prompts, customer rows and embedding vectors are not included. Embedding spans show item IDs, vector counts and dimensions instead.
-- **Verify in LangWatch** checks the run via the authenticated read API. Older traces cannot gain content retroactively; make a new request. An ingest-only key may export without permission to verify via readback.
-- The SMTP outbox retries delivery to Mailpit. An approval transaction records a decision, at most one task, and an assignment notification. Mailpit is loopback-only and deduplicates retry Message-IDs. SMTP acceptance does not mean the recipient read the message.
-
-## Reproducibility and limits
-
-Container images are digest-pinned. Python dependencies are fixed with hashes in `requirements.lock`; npm installs from `ui/package-lock.json`. The local baseline was Docker Engine 29.9.3 and Compose 5.3.1. This is a hackathon application: no continuous regulator crawler, OCR, consolidated-law resolver, arbitrary database connections, or production-grade identity and audit infrastructure. PDF ingestion has a 6 MiB/16-page limit. Use short public PDFs and a synthetic register.
+**Stack:** FastAPI · PostgreSQL with pgvector · React and Tailwind · Docker Compose · Azure OpenAI · LangWatch · Ragas · DeepEval · Mailpit.
