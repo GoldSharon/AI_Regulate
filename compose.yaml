@@ -1,0 +1,49 @@
+services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+    environment:
+      POSTGRES_DB: review
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run sh start.sh first}
+    volumes: [review_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U postgres -d review]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    ports: ["127.0.0.1:${MAIL_UI_PORT:-8025}:8025"]
+    environment:
+      MP_IGNORE_DUPLICATE_IDS: 'true'
+      MP_DATABASE: /data/mailpit.db
+    volumes: [mail_data:/data]
+  app:
+    build: .
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:${APP_PORT:-8080}:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db/review
+      OFFICER_PASSWORD: ${OFFICER_PASSWORD:?missing password}
+      RBI_OFFICER_PASSWORD: ${RBI_OFFICER_PASSWORD:-}
+      SEBI_OFFICER_PASSWORD: ${SEBI_OFFICER_PASSWORD:-}
+      IRDAI_OFFICER_PASSWORD: ${IRDAI_OFFICER_PASSWORD:-}
+      OPS_PASSWORD: ${OPS_PASSWORD:?missing password}
+      SECURITY_PASSWORD: ${SECURITY_PASSWORD:?missing password}
+      APP_URL: http://localhost:${APP_PORT:-8080}
+      DEMO_PERSONA_LOGIN: ${DEMO_PERSONA_LOGIN:-false}
+      AZURE_OPENAI_BASE_URL: ${AZURE_OPENAI_BASE_URL:-}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${AZURE_OPENAI_CHAT_DEPLOYMENT:-gpt-4.1}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      LANGWATCH_API_KEY: ${LANGWATCH_API_KEY:-}
+      LANGWATCH_ENDPOINT: ${LANGWATCH_ENDPOINT:-http://host.docker.internal:5560}
+      LANGWATCH_PROJECT_ID: ${LANGWATCH_PROJECT_ID:-}
+      LANGWATCH_PUBLIC_ENDPOINT: ${LANGWATCH_PUBLIC_ENDPOINT:-}
+      LANGWATCH_DEMO_PREVIEWS: ${LANGWATCH_DEMO_PREVIEWS:-false}
+      DEEPEVAL_TELEMETRY_OPT_OUT: 'YES'
+      RAGAS_DO_NOT_TRACK: 'true'
+volumes:
+  review_data:
+  mail_data:

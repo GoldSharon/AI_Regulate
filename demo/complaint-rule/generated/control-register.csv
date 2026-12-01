@@ -1,0 +1,4 @@
+id,section,system,owner,evidence
+C-303,HB-02 §1,Disputes ledger,Card Operations,The ledger blocks compensation until a complaint ID is entered.
+C-305,HB-03 §1,Dispute portal,Card Operations,All participating members receive dispute portal access during onboarding.
+C-306,HB-03 §2,Dispute tracker,Card Operations,Each dispute gets a case reference. Only staff can look up its status.

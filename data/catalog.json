@@ -1,0 +1,5 @@
+{
+  "storage":{"title":"Storage of Payment System Data","number":"RBI/2017-18/153","issued":"2018-04-06","url":"https://rbidocs.rbi.org.in/rdocs/notification/PDFs/153PAYMENTEC233862ECC4424893C558DB75B3E2BC.PDF","sha256":"00d7e3d9d7a9b93a5acaa5dc710b2c4d3ee0c881811eaf6e30cc6f3615321409"},
+  "tat":{"title":"Turn Around Time and customer compensation for failed transactions","number":"RBI/2019-20/67","issued":"2019-09-20","url":"https://www.rbi.org.in/commonman/Upload/English/Notification/PDFs/NT6720092019.pdf","sha256":"ade228d418b746a0a757257421d7ecb2f719425c679207237cb49a1b7a88489e"},
+  "odr":{"title":"Online Dispute Resolution System for Digital Payments","number":"RBI/2020-21/21","issued":"2020-08-06","url":"https://rbidocs.rbi.org.in/rdocs/notification/PDFs/21ODR602F0A579EB246AA885776A76122DB0C.PDF","sha256":"2dda4a7fc350a6c91ab2dafe39b2d1ae036fa6317c2dc6fbfc2465fc982bd302"}
+}

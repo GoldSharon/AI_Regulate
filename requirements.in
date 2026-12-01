@@ -1,0 +1,10 @@
+fastapi==0.165.0
+uvicorn==0.38.0
+pypdf==7.2.0
+psycopg[binary]==3.3.9
+sqlalchemy==2.1.9
+pgvector==0.4.2
+openai==2.26.0
+langwatch==2.0.1
+ragas==0.4.4
+deepeval==4.3.6

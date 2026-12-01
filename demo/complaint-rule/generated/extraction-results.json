@@ -1,0 +1,89 @@
+{
+  "mode": "local rule-based triage; no Azure call or officer decision",
+  "documents": [
+    {
+      "pdf": "01-compensation-baseline.pdf",
+      "pdf_sha256": "706f7b2def8dddb4c5d80f229b5b68d3c36d8b2a8bfb70409cfd1653220acad2",
+      "markdown": "01-compensation-baseline.md",
+      "markdown_sha256": "5d224ce04971a7a2cb06e494f788810d0199390eb71ba7c1254d46b1b5435afe",
+      "findings": [
+        {
+          "page": 1,
+          "clause": "§5.1",
+          "quote": "5.1) Card Operations must credit compensation for an eligible failed transaction only after receiving a customer complaint.",
+          "previous_quote": null,
+          "candidate_controls": [
+            "C-303"
+          ],
+          "coverage": "clarify",
+          "checks": {
+            "source_quote": true,
+            "comparison_quote": true,
+            "control_ids": true
+          }
+        }
+      ]
+    },
+    {
+      "pdf": "02-compensation-amendment.pdf",
+      "pdf_sha256": "f5371a2f4b0ea12880715f20ba0497ebfa5b67bd8baea675e6b2b8e0247b06bc",
+      "markdown": "02-compensation-amendment.md",
+      "markdown_sha256": "824e2e617dab81efe2229d877e336de9adc5c710fe88bb2695b50d8c149092a6",
+      "findings": [
+        {
+          "page": 1,
+          "clause": "§5.1",
+          "quote": "5.1) Card Operations must credit compensation for an eligible failed transaction without waiting for a customer complaint.",
+          "previous_quote": "5.1) Card Operations must credit compensation for an eligible failed transaction only after receiving a customer complaint.",
+          "candidate_controls": [
+            "C-303"
+          ],
+          "coverage": "clarify",
+          "checks": {
+            "source_quote": true,
+            "comparison_quote": true,
+            "control_ids": true
+          }
+        }
+      ]
+    },
+    {
+      "pdf": "03-dispute-portal.pdf",
+      "pdf_sha256": "2e316e559b00adf6011052fff36e1648e5a0496cbdb7ded12beb66a986862398",
+      "markdown": "03-dispute-portal.md",
+      "markdown_sha256": "a6be60f43dda695a084afb5bd033316878ff5bd37964a9390fd96ddbe909c1b2",
+      "findings": [
+        {
+          "page": 1,
+          "clause": "§3.1",
+          "quote": "3.1) Card Operations must provide participating members access to the dispute portal at onboarding.",
+          "previous_quote": null,
+          "candidate_controls": [
+            "C-305"
+          ],
+          "coverage": "clarify",
+          "checks": {
+            "source_quote": true,
+            "comparison_quote": true,
+            "control_ids": true
+          }
+        },
+        {
+          "page": 1,
+          "clause": "§3.2",
+          "quote": "3.2) Card Operations must issue a case reference and let customers use it to view their dispute status.",
+          "previous_quote": null,
+          "candidate_controls": [
+            "C-306"
+          ],
+          "coverage": "clarify",
+          "checks": {
+            "source_quote": true,
+            "comparison_quote": true,
+            "control_ids": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+.dept-page .dept-crumb {display:inline-flex;align-items:center;min-height:24px;color:var(--cw-blue);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.dept-page .cw-masthead h1 {margin-top:2px}
+.dept-page .dept-totals {grid-template-columns:repeat(3,minmax(0,1fr));min-height:86px;align-items:center}
+.dept-totals button[aria-pressed=true] {border-color:var(--cw-blue)}
+.dept-totals button[aria-pressed=true] span {color:var(--cw-blue);font-weight:700}
+.dept-register {margin-top:28px}
+.dept-list-head {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:20px}
+.dept-list-head p,.dept-empty p {margin-top:4px;color:var(--cw-muted)}
+.dept-list-head label {margin:0;width:155px;max-width:100%;flex-shrink:0}
+.dept-list {margin:0;padding:0;list-style:none}
+.dept-list li,.dept-empty {min-width:0;border-top:1px solid var(--cw-line);padding:18px 20px;overflow-wrap:anywhere}
+.dept-row-title {display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.dept-row-title h3,.dept-row-title a {font-size:16px;line-height:24px;font-weight:700}
+.dept-status,.dept-count {flex:none;align-self:flex-start;white-space:nowrap;padding:3px 9px;border-radius:5px;font-size:12px;line-height:18px;font-weight:700}
+.dept-count,.dept-status.pending {background:#edf2f7;color:#344a60}.dept-status.approved {background:#e2f1e9;color:#176341}.dept-status.rejected {background:#fbeae8;color:#8e312a}
+.dept-list li>p {margin-top:6px}.dept-meta {display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--cw-muted);font-size:12px;line-height:18px}
+.dept-handbook-link {display:inline-block;margin-top:8px;line-height:24px;font-weight:650}
+.dept-list .dept-signoff {margin-top:12px;padding:8px 12px;border-left:3px solid #b5d9c7;background:#f4f9f6;font-size:13px}
+.dept-empty .cw-btn {margin-top:12px}
+.review-handoff,.review-record,.review-instruction {margin:12px 0 18px;padding:14px 16px;border-left:3px solid var(--cw-blue);background:var(--cw-bg);border-radius:4px}
+.review-handoff h3,.review-record h3 {margin:0}.review-handoff .cw-btn {margin-top:4px}
+@media(max-width:630px){.dept-page .dept-totals {min-height:76px;gap:6px;padding:12px}.dept-totals button {padding-left:7px}.dept-list-head {align-items:flex-start;flex-direction:column;gap:10px}.dept-list-head,.dept-list li,.dept-empty {padding:16px}.dept-register {margin-top:20px}.dept-row-title {gap:8px}}

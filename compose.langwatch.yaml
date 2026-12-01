@@ -1,0 +1,11 @@
+services:
+  app:
+    networks: [default, langwatch]
+    environment:
+      LANGWATCH_ENDPOINT: http://k3d-langwatch-serverlb:30560
+      LANGWATCH_PUBLIC_ENDPOINT: ${LANGWATCH_PUBLIC_ENDPOINT:-http://localhost:5560}
+
+networks:
+  langwatch:
+    external: true
+    name: k3d-langwatch

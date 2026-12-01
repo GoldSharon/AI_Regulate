@@ -1,0 +1,32 @@
+%%{init: {"theme":"base","htmlLabels":false,"flowchart":{"htmlLabels":false,"wrappingWidth":350,"curve":"linear","nodeSpacing":23,"rankSpacing":30,"padding":12,"useMaxWidth":false},"themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","lineColor":"#496572","clusterBkg":"#f5f8f9","clusterBorder":"#b5c6cb","titleColor":"#143340","primaryTextColor":"#173542","edgeLabelBackground":"#ffffff"}}}%%
+flowchart LR
+    accTitle: Clausework Lab: from circular to officer decision
+    accDescr: Three stages show how the app converts a PDF to Markdown, proposes evidence-backed obligations, and displays findings for department officer review. Employee answers use a separate published handbook.
+    subgraph intake["1 · Read the circular"]
+        direction TB
+        pdf["PDF upload or catalog import"]
+        hash["FastAPI deduplicates by file hash<br/>and analysis settings"]
+        md["pypdf → Markdown<br/>Split by page and clause;<br/>preserve source references"]
+        pdf --> hash --> md
+    end
+    subgraph analysis["2 · Interpret the text"]
+        direction TB
+        inputs["Clause + handbook + control register<br/>Earlier circular if selected"]
+        agent["Azure GPT-4.1 or offline rules<br/>Extract who, what and when;<br/>propose coverage and an action"]
+        check["Code checks the quoted text<br/>and control IDs before sign-off"]
+        inputs --> agent --> check
+    end
+    subgraph review["3 · Show the evidence"]
+        direction TB
+        store[("PostgreSQL<br/>PDF, Markdown, cited findings<br/>and links to controls")]
+        desk["React department inbox<br/>Show the source quote, policy,<br/>control, severity and draft action"]
+        officer["Officer approves, edits or rejects<br/>Decision and comment are logged"]
+        store --> desk --> officer
+    end
+    intake --> analysis --> review
+    classDef input fill:#e5f1ee,stroke:#438975,color:#163e39,stroke-width:1.5px;
+    classDef reasoning fill:#e9effa,stroke:#6a87b0,color:#233d63,stroke-width:1.5px;
+    classDef decision fill:#fbefda,stroke:#aa7532,color:#533717,stroke-width:1.5px;
+    class pdf,hash,md input;
+    class inputs,agent,check reasoning;
+    class store,desk,officer decision;

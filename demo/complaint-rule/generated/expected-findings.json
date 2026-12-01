@@ -1,0 +1,34 @@
+[
+  {
+    "source": "SIM-PAY-01",
+    "clause": "5.1",
+    "control": "C-303",
+    "coverage": "covered",
+    "reason": "Before the amendment the handbook and ledger both required a complaint."
+  },
+  {
+    "source": "SIM-PAY-02",
+    "clause": "5.1",
+    "control": "C-303",
+    "coverage": "gap",
+    "severity": "high",
+    "reason": "The new clause removes the complaint prerequisite; the ledger still enforces it.",
+    "action": "Revise HB-02 §1 for eligible new failures. Remove the mandatory complaint-ID check and test a qualifying failure with no complaint."
+  },
+  {
+    "source": "SIM-PAY-03",
+    "clause": "3.1",
+    "control": "C-305",
+    "coverage": "covered",
+    "reason": "Onboarding already grants the required access."
+  },
+  {
+    "source": "SIM-PAY-03",
+    "clause": "3.2",
+    "control": "C-306",
+    "coverage": "partial",
+    "severity": "medium",
+    "reason": "A case reference exists, but customers cannot see their status.",
+    "action": "Add customer-facing status lookup by case reference."
+  }
+]
